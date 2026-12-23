@@ -1,0 +1,17 @@
+{
+  "id": "./",
+  "name": "Mit bibliotek",
+  "short_name": "Mit bibliotek",
+  "description": "Døren til mit bibliotek",
+  "lang": "da",
+  "start_url": "./?ind",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0a1f45",
+  "theme_color": "#0a1f45",
+  "icons": [
+    { "src": "ikon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "ikon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}

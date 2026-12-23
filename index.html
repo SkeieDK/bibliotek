@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mit bibliotek</title>
+<meta name="description" content="Døren til mit bibliotek">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0a1f45">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="ikon-192.png">
+<link rel="apple-touch-icon" href="ikon-180.png">
+<link rel="preload" as="image" href="bog.jpg">
+<style>
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{background:#0a1f45 url(bog.jpg) center 62%/cover no-repeat;color:#f6ead3;font:400 18px/1.4 Georgia,"Times New Roman",serif;overflow:hidden;-webkit-tap-highlight-color:transparent}
+main{position:fixed;inset:auto 0 0;padding:90px 24px calc(28px + env(safe-area-inset-bottom));text-align:center;background:linear-gradient(transparent,rgba(6,14,34,.72) 46%,rgba(6,14,34,.9))}
+h1{font-size:30px;font-weight:600;line-height:1.15;text-wrap:balance}
+p{margin:8px auto 0;max-width:22em}
+.knap{display:inline-flex;align-items:center;justify-content:center;min-height:52px;margin-top:18px;padding:0 28px;border:0;border-radius:6px;background:#d9ae67;color:#24120a;font:600 19px/1.2 Georgia,serif;text-decoration:none;cursor:pointer}
+.stille{display:block;width:max-content;margin:10px auto 0;padding:10px;color:#f6ead3;text-underline-offset:4px}
+:focus-visible{outline:3px solid #fff;outline-offset:3px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main id="felt" hidden>
+  <h1 id="titel">Mit bibliotek</h1>
+  <p id="tekst"></p>
+  <button class="knap" id="laeg" hidden>Læg på startskærmen</button>
+  <a class="stille" id="ind" href="https://claude.ai/artifact/VA6mf6oS8Rqd5b5J3RTV3N">Åbn biblioteket</a>
+</main>
+<script>
+{
+  const $ = id => document.getElementById(id), adresse = $("ind").href;
+  // Fra ikonet går man lige igennem døren. I en almindelig fane bliver man stående, så ikonet kan lægges på startskærmen.
+  const fraIkon = matchMedia("(display-mode: standalone)").matches || new URLSearchParams(location.search).has("ind");
+  const vis = tekst => { $("tekst").textContent = tekst; $("felt").hidden = false; };
+  if (fraIkon) {
+    setTimeout(() => location.assign(adresse), 700);
+    setTimeout(() => { $("ind").className = "knap"; vis(""); }, 3500);
+    addEventListener("pageshow", e => { if (e.persisted) { $("ind").className = "knap"; vis(""); } });
+  } else {
+    let tilbud = null;
+    vis("Åbn menuen i Chrome, og vælg \u201eFøj til startskærm\u201c. Så får du bogen som ikon.");
+    addEventListener("beforeinstallprompt", e => { e.preventDefault(); tilbud = e; $("tekst").textContent = "Få bogen som ikon på din startskærm."; $("laeg").hidden = false; });
+    $("laeg").onclick = async () => { if (!tilbud) return; tilbud.prompt(); await tilbud.userChoice; tilbud = null; $("laeg").hidden = true; };
+    addEventListener("appinstalled", () => { $("laeg").hidden = true; $("tekst").textContent = "Ikonet ligger nu på din startskærm."; });
+  }
+}
+</script>
+</body>
+</html>
