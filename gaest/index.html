@@ -135,6 +135,7 @@ button{background:none;border:0;padding:0;min-height:44px;cursor:pointer;touch-a
 .bog.skaev{transform:rotate(-7deg)}
 .bog.ud{transform:translateY(-18px) scale(1.07);z-index:4;transition-duration:.18s}
 .bog:focus-visible{z-index:5}
+@font-face{font-family:Oswald;font-weight:600;font-display:swap;src:url(skrift/oswald.woff2) format("woff2")}
 .kas{--c:none;border-radius:2px;color:#fff;background:rgb(var(--f));overflow:hidden;box-shadow:1px 0 0 rgba(0,0,0,.5),5px 3px 9px -1px rgba(0,0,0,.75)}
 .kas::before{content:"";position:absolute;inset:11% 2px 1.2%;background:linear-gradient(rgba(var(--f),1) 30%,rgba(var(--f),.72) 58%,rgba(var(--f),.05) 82%),var(--c) var(--x) 26%/auto 118%,rgb(var(--f))}
 .kas::after{background:linear-gradient(90deg,rgba(255,255,255,.30),rgba(255,255,255,.05) 14%,transparent 40%,rgba(0,0,0,.10) 72%,rgba(0,0,0,.42)),linear-gradient(rgba(150,205,255,.55),rgba(30,110,220,.72) 1.4%,rgba(12,70,170,.78) 10.4%,rgba(4,26,70,.9) 11%,transparent 11.2%,transparent 98.4%,rgba(16,80,180,.8) 98.8%),linear-gradient(90deg,rgba(30,110,220,.55) 2px,transparent 2px,transparent calc(100% - 2px),rgba(12,60,150,.7) calc(100% - 2px)),linear-gradient(rgba(20,8,0,.22),rgba(20,8,0,.02) 40%,rgba(20,8,0,.25))}
@@ -248,7 +249,7 @@ fieldset{border:0;padding:0;min-width:0}
 .sokkel button{margin-bottom:6px;font-size:18px}
 
 /* gæster */
-.gaest .rtop .valgraekke{display:none}.gaest .rtop{justify-content:center}.gaest #r-antal{text-align:center;font-size:19px;color:var(--creme)}
+.gaest #stol:not(.ibio) .rtop .valgraekke{display:none}.gaest #stol:not(.ibio) .rtop{justify-content:center}.gaest #stol:not(.ibio) #r-antal{text-align:center;font-size:19px;color:var(--creme)}
 .gaest .rvalg:has(.fyldt:not([hidden])){grid-template-columns:1fr}
 .gaest .kortet:not(:has(.mod)) h2{margin-top:auto;font-size:32px}.gaest .kortet:not(:has(.mod)) .k-af{margin-bottom:auto;font-size:19px}
 .mod{display:flex;gap:34px;margin-top:auto;padding-top:8px}.mod div{display:flex;align-items:baseline;gap:9px;animation:stemp-ind .3s ease-out backwards}.mod div+div{animation-delay:.28s}
@@ -256,6 +257,7 @@ fieldset{border:0;padding:0;min-width:0}
 @keyframes stemp-ind{from{opacity:0;transform:scale(1.5)}}
 @media (max-height:700px){.mod b{font-size:46px}}
 #proev p{text-wrap:balance;margin:4px 0 12px;color:var(--creme2)}#proev .knap{width:100%}#proev .eller{margin:22px 0 0;color:var(--creme)}
+.gaest .ibio #proev{display:none}.gaest .ibio #r-antal{font-size:16px;color:var(--creme)}
 
 /* sedlen */
 #seddel{position:fixed;inset:auto 0 0;max-width:620px;margin:0 auto;width:100%;max-height:min(82dvh,760px);padding:0;border:0;border-radius:6px 6px 0 0;color:var(--blaek);background:linear-gradient(170deg,#f0e2c7,var(--papir) 40%,var(--papir2));box-shadow:0 -14px 50px rgba(0,0,0,.65);overflow:hidden}
@@ -321,17 +323,17 @@ fieldset{border:0;padding:0;min-width:0}
   <div id="ladlinje"><i></i></div>
 </div></section>
 
-<nav id="rum" class="lag sted" aria-label="Steder i biblioteket"><div class="bund"><button id="biobog" hidden data-til="bio" aria-label="Film og serier"></button><div class="midt valg">
+<nav id="rum" class="lag sted" aria-label="Steder i biblioteket"><div class="bund"><button id="biobog" data-til="bio" aria-label="Film og serier"></button><div class="midt valg">
   <button data-til="reol">Reolerne<small id="n-reol"></small></button>
   <button data-til="pult">Pulten<small id="n-pult"></small></button>
   <button data-til="stol">Lænestolen<small>Har vi samme smag?</small></button>
 </div></div></nav>
 
-<button id="laerred" hidden type="button"></button>
-<nav id="bio" hidden class="lag sted" aria-label="Steder i biografen"><button class="ikon" id="biohjem" data-til="rum" aria-label="Tilbage til biblioteket"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><div class="bund"><div class="midt valg">
+<button id="laerred" type="button"></button>
+<nav id="bio" class="lag sted" aria-label="Steder i biografen"><button class="ikon" id="biohjem" data-til="rum" aria-label="Tilbage til biblioteket"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><div class="bund"><div class="midt valg">
   <button data-til="film">Hylderne<small id="n-film"></small></button>
   <button data-til="sofa">I aften<small>Find noget at se</small></button>
-  <button id="biorunde">Hurtigrunde<small>Hvad har du set?</small></button>
+  <button id="biorunde">Smagstest<small>Har vi samme smag?</small></button>
 </div></div></nav>
 
 <section id="reol" class="lag" aria-label="Reolerne">
@@ -384,7 +386,7 @@ fieldset{border:0;padding:0;min-width:0}
 <dialog id="seddel" aria-labelledby="s-titel"><div class="hoved"><h2 id="s-titel"></h2><button class="ikon" id="s-luk" aria-label="Luk"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="krop" id="s-krop"></div></dialog>
 
 <script src="rum.js"></script>
-<script>const Kino = { hent() {} };</script>
+<script src="biograf.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

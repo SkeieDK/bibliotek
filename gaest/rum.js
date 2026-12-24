@@ -119,7 +119,7 @@ const Rum = (() => {
     const b = await r.blob(); try { return await createImageBitmap(b, { colorSpaceConversion: "none", premultiplyAlpha: "none" }); } catch { return imgTag(url); }
   }
   async function hent(v) {
-    if (!images[v]) images[v] = await Promise.all([picture(`img/${v}.jpg`), picture(`img/${v}-dybde.png`), ]);
+    if (!images[v]) images[v] = await Promise.all([picture(`img/${v}.jpg`), picture(`img/${v}-dybde.png`), ...(v === "desk" ? ["lukket-a", "lukket-l", "aaben-a", "aaben-l"].map(n => imgTag(`img/kasse-${n}.webp`)) : [])]);
     if (gl) opret(v);
   }
   function opret(v) {
