@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="da" data-gaest>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mit bibliotek</title>
+<meta name="description" content="Gå ind i Daniel Skeies bibliotek i 3D, se de bøger han har læst med score og noter, og find ud af, om I har samme smag.">
+<meta name="robots" content="noindex">
+<style>
+@font-face{font-family:"EB Garamond";font-style:normal;font-weight:400;font-display:swap;src:url(skrift/latin-ext-400-normal.woff2) format("woff2");unicode-range:U+0100-02BA,U+1E00-1E9F,U+1EF2-1EFF}
+@font-face{font-family:"EB Garamond";font-style:normal;font-weight:400;font-display:swap;src:url(skrift/latin-400-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122}
+@font-face{font-family:"EB Garamond";font-style:normal;font-weight:600;font-display:swap;src:url(skrift/latin-ext-600-normal.woff2) format("woff2");unicode-range:U+0100-02BA,U+1E00-1E9F,U+1EF2-1EFF}
+@font-face{font-family:"EB Garamond";font-style:normal;font-weight:600;font-display:swap;src:url(skrift/latin-600-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122}
+@font-face{font-family:"EB Garamond";font-style:italic;font-weight:400;font-display:swap;src:url(skrift/latin-ext-400-italic.woff2) format("woff2");unicode-range:U+0100-02BA,U+1E00-1E9F,U+1EF2-1EFF}
+@font-face{font-family:"EB Garamond";font-style:italic;font-weight:400;font-display:swap;src:url(skrift/latin-400-italic.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122}
+:root{
+  color-scheme:dark;
+  --nat:#0b0705; --trae:#1b100a; --trae2:#2a1a10;
+  --creme:#f3e6cf; --creme2:#c9b498; --messing:#d0a663; --streg:rgba(208,166,99,.34);
+  --papir:#ead9bb; --papir2:#dcc7a2; --blaek:#2c190c; --blaek2:#6b4c31; --vin:#7a221b;
+  --bund:env(safe-area-inset-bottom,0px); --top:env(safe-area-inset-top,0px);
+}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{background:var(--nat);color:var(--creme);font:400 18px/1.4 "EB Garamond",Georgia,serif;overflow:hidden;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
+button,input,textarea{font:inherit;color:inherit}
+button{background:none;border:0;padding:0;min-height:44px;cursor:pointer;touch-action:manipulation}
+[hidden]{display:none!important}
+:focus-visible{outline:2px solid var(--messing);outline-offset:3px;border-radius:3px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+
+#scene{position:fixed;inset:0;background:var(--nat) center/cover no-repeat}
+#gl{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#slor{position:fixed;inset:0;background:var(--nat);pointer-events:none;transition:opacity .9s ease}
+#slor.vaek{opacity:0}
+
+/* biografen */
+#kino{position:fixed;inset:0;padding-top:var(--top);overflow:hidden;background:#07050a;opacity:0}
+#kino.frem{opacity:1}
+#sal{position:absolute;left:0;top:0;transform-origin:0 0;transition:transform .95s cubic-bezier(.5,.05,.2,1)}
+#sal img,#sal video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#dug,#skaer{position:absolute}
+#dug{overflow:hidden;background:#0a0a10}
+#dug i{position:absolute;inset:0;opacity:0;background:linear-gradient(120deg,rgba(255,255,255,.10),transparent 60%),rgb(var(--f));transition:opacity .8s ease}
+#dug i::after{content:"";position:absolute;inset:0;background:var(--b) center/cover}
+#dug i.hel::before{content:"";position:absolute;inset:-12%;background:var(--b) center/cover;filter:blur(26px) brightness(.55)}
+#dug i.hel::after{inset:3% 0;background-size:contain;background-repeat:no-repeat}
+#dug i.paa{opacity:1}
+#skaer{background-position:center;background-size:cover;filter:blur(38px);opacity:.34;mix-blend-mode:screen;transform:scale(1.22,1.3);transition:background-image .8s ease}
+#kinofilm{opacity:0;transition:opacity .36s ease}
+#kinofilm.spiller{opacity:1;transition:none}
+#laerred{position:fixed;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;padding:0 12px 7px;text-align:left;line-height:1.2;text-shadow:0 1px 3px #000,0 0 10px rgba(0,0,0,.7);background:linear-gradient(transparent 26%,rgba(5,3,6,.66) 62%,rgba(5,3,6,.86));opacity:0;visibility:hidden;transition:opacity .4s ease,visibility 0s .4s}
+#laerred.aktiv{opacity:1;visibility:visible;transition:opacity .4s ease}
+#laerred b{max-width:100%;font-size:21px;font-weight:600;line-height:1.1;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+#laerred b small{font-size:17px;font-weight:400;color:var(--creme)}
+#laerred span{font-size:16px}
+#laerred .s{display:flex;justify-content:space-between;align-items:baseline;gap:14px;width:100%;margin-top:3px}
+#laerred.salen{background:linear-gradient(transparent 48%,rgba(5,3,6,.82))}
+#laerred .n{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;color:#e4d6bd}
+#laerred .n.egen{font-style:italic;color:var(--creme)}
+#laerred .k{white-space:nowrap;color:#e6bd7c;font-weight:600;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px;padding-bottom:3px}
+#laerred.salen .n{display:none}
+@media (min-width:900px){#laerred{padding:0 24px 18px;background:linear-gradient(transparent 40%,rgba(5,3,6,.84))}#laerred b{font-size:32px}#laerred b small{font-size:23px}#laerred span{font-size:19px}#laerred .n{-webkit-line-clamp:3;max-width:34em}}
+
+.lag{position:fixed;left:0;right:0;bottom:0;opacity:0;visibility:hidden;transition:opacity .45s ease,visibility 0s .45s}
+.lag.aktiv{opacity:1;visibility:visible;transition:opacity .45s ease}
+.bund{padding:56px 20px calc(18px + var(--bund));background:linear-gradient(transparent,rgba(8,5,3,.62) 38%,rgba(8,5,3,.93))}
+.midt{max-width:560px;margin:0 auto}
+
+.knap{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 22px;border-radius:4px;font-size:19px;line-height:1.15;text-align:center}
+.fyldt{background:var(--messing);color:#1d1006;font-weight:600}
+.fyldt:hover{background:#dfb877}
+.ramme{border:1px solid var(--streg);background:rgba(20,12,7,.5)}
+.ramme:hover{border-color:var(--messing)}
+.knap[disabled]{opacity:.55;cursor:default}
+.stille{color:var(--creme2);font-size:17px}
+.stille:hover{color:var(--creme)}
+
+/* døren */
+#dor{text-align:center}
+#dor .knap{min-width:190px}
+#ladlinje{height:2px;width:190px;margin:14px auto 0;background:rgba(243,230,207,.16);overflow:hidden}
+#ladlinje i{display:block;height:100%;width:0;background:var(--messing);transition:width .3s}
+
+/* rummet */
+.sted .bund{padding-top:64px;background:linear-gradient(transparent,rgba(8,5,3,.80) 40%,rgba(8,5,3,.95))}
+#biobog{display:block;position:relative;width:min(246px,64vw);margin:0 auto 12px;min-height:0;aspect-ratio:980/204;background:url(img/filmbog.webp) center/100% 100% no-repeat;filter:drop-shadow(0 7px 9px rgba(0,0,0,.75));transition:transform .5s cubic-bezier(.3,.7,.3,1),filter .3s}
+#biobog:hover{filter:drop-shadow(0 7px 9px rgba(0,0,0,.75)) brightness(1.14)}
+#biobog.ud{transform:translateY(-9px) rotate(-2.4deg)}
+#biohjem{position:fixed;left:8px;top:calc(8px + var(--top))}
+.sted .valg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid var(--streg);padding-top:6px}
+.sted .valg button{display:flex;flex-direction:column;align-items:center;padding:8px 4px 6px;font-size:21px;line-height:1.15;text-align:center;border-radius:4px}
+.sted .valg button+button{border-left:1px solid var(--streg);border-radius:0}
+.sted .valg button:hover{color:#fff}
+.sted .valg small{display:block;text-wrap:balance;margin-top:1px;padding:2px 0 4px;line-height:1.2;font-size:15px;color:var(--creme2)}
+
+/* reolen */
+#reol{top:0;background:#120a06;display:flex;flex-direction:column}
+#reol header{position:relative;z-index:3;padding:calc(6px + var(--top)) 12px 8px;background:linear-gradient(#1a0f09,#150c07);box-shadow:0 6px 18px rgba(0,0,0,.55)}
+#reol .linje{display:flex;align-items:center;gap:4px;max-width:760px;margin:0 auto}
+.ikon{width:44px;height:44px;display:grid;place-items:center;flex:none;border-radius:4px}
+.ikon svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.faner{display:flex;flex:1;gap:18px}
+.faner button{padding:0 8px;font-size:19px;color:var(--creme2);border-bottom:2px solid transparent}
+.faner button[aria-selected=true]{color:var(--creme);border-color:var(--messing)}
+.filtre{display:flex;gap:8px;flex:1;overflow-x:auto;scrollbar-width:none;padding:4px 0}
+.filtre::-webkit-scrollbar{display:none}
+.chip{min-height:44px;padding:0 13px;border-radius:4px;white-space:nowrap;font-size:17px;color:var(--creme2);border:1px solid transparent}
+.chip[aria-pressed=true],.chip:has(input:checked){color:var(--creme);border-color:var(--streg);background:rgba(208,166,99,.13)}
+#sog{flex:1;min-width:0;height:44px;padding:0 12px;font-size:18px;background:#0d0704;border:1px solid var(--streg);border-radius:4px;color:var(--creme)}
+#sog::placeholder{color:#a08b70}
+#sog::-webkit-search-cancel-button{display:none}
+#hylder{flex:1;overflow-y:auto;overscroll-behavior:contain;background:#120a06}
+.reolskab{position:relative;max-width:760px;margin:0 auto;box-shadow:0 0 60px #000;background:#1a0e07}
+.gesims{height:var(--gesims);background:url(img/top.jpg) center bottom/auto 100%}
+.soger .gesims{display:none}
+.raekke{position:relative;height:var(--raekke);padding:0 10px;background:url(img/raekke.jpg) var(--forsk,0) bottom/auto 100%;display:flex;align-items:flex-end;padding-bottom:var(--kant)}
+.raekke::before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(120% 90% at 50% 40%,transparent 45%,rgba(8,3,0,.62));z-index:0}
+.raekke h2{position:absolute;left:16px;right:16px;top:calc(var(--raekke)*.045);font-size:19px;line-height:1.2;font-weight:600;color:var(--creme);text-shadow:0 1px 3px #000}
+.raekke h2 span{font-weight:400;color:var(--creme2)}
+.bog{position:relative;flex:none;min-height:0;border-radius:3px 3px 1px 1px;background:url(img/rygge.webp) 0 0/1400% 100%;box-shadow:1px 0 0 rgba(0,0,0,.35),5px 3px 9px -1px rgba(0,0,0,.72);color:#eccb8c;transition:transform .22s ease;transform-origin:0 100%}
+.bog::after{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(rgba(12,4,0,.5),rgba(12,4,0,.06) 34%,transparent 60%,rgba(12,4,0,.22));pointer-events:none}
+.bog.lys{color:#3a2210}
+.bog .t{position:absolute;inset:17% 0 17% 0;display:flex;align-items:center;justify-content:center;writing-mode:vertical-rl;font-weight:600;font-size:14.5px;line-height:1.06;text-align:center;overflow:hidden;text-shadow:0 1px 1px rgba(0,0,0,.5)}
+.bog.lang .t{font-size:12.5px}
+.bog .t span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;max-height:100%;overflow:hidden}
+.bog.lys .t,.bog.lys .p{text-shadow:none}
+.bog .p{position:absolute;left:0;right:0;top:7.4%;height:8.9%;display:grid;place-items:center;font-size:13px;line-height:1;font-weight:600;text-shadow:0 1px 1px rgba(0,0,0,.5)}
+.bog .p::before,.stjerne{content:"";display:inline-block;width:15px;height:15px;background:linear-gradient(135deg,#fff3c4,#f0c55a 42%,#b97f1d 70%,#ffe08a);clip-path:polygon(50% 2%,61% 37%,98% 37%,68% 58%,79% 94%,50% 72%,21% 94%,32% 58%,2% 37%,39% 37%)}
+.bog.lys .p::before{background:linear-gradient(135deg,#a8690f,#7a4606 60%,#b57a1c)}
+.bog .p{filter:drop-shadow(0 1px 1px rgba(0,0,0,.6))}
+.bog.egen::before,.baand{content:"";width:9px;background:linear-gradient(90deg,#2b7d74,#63bcae 38%,#46a093 62%,#22685f);clip-path:polygon(0 0,100% 0,100% 100%,50% calc(100% - 5px),0 100%)}
+.bog.egen::before{position:absolute;left:calc(50% - 4.5px);top:calc(100% - 2px);height:19px;z-index:3;filter:none}
+.bog:hover{transform:translateY(-6px)}
+.bog.skaev{transform:rotate(-7deg)}
+.bog.ud{transform:translateY(-18px) scale(1.07);z-index:4;transition-duration:.18s}
+.bog:focus-visible{z-index:5}
+.kas{--c:none;border-radius:2px;color:#fff;background:rgb(var(--f));overflow:hidden;box-shadow:1px 0 0 rgba(0,0,0,.5),5px 3px 9px -1px rgba(0,0,0,.75)}
+.kas::before{content:"";position:absolute;inset:11% 2px 1.2%;background:linear-gradient(rgba(var(--f),1) 30%,rgba(var(--f),.72) 58%,rgba(var(--f),.05) 82%),var(--c) var(--x) 26%/auto 118%,rgb(var(--f))}
+.kas::after{background:linear-gradient(90deg,rgba(255,255,255,.30),rgba(255,255,255,.05) 14%,transparent 40%,rgba(0,0,0,.10) 72%,rgba(0,0,0,.42)),linear-gradient(rgba(150,205,255,.55),rgba(30,110,220,.72) 1.4%,rgba(12,70,170,.78) 10.4%,rgba(4,26,70,.9) 11%,transparent 11.2%,transparent 98.4%,rgba(16,80,180,.8) 98.8%),linear-gradient(90deg,rgba(30,110,220,.55) 2px,transparent 2px,transparent calc(100% - 2px),rgba(12,60,150,.7) calc(100% - 2px)),linear-gradient(rgba(20,8,0,.22),rgba(20,8,0,.02) 40%,rgba(20,8,0,.25))}
+.bog.kas .t{inset:14% 0 22%;z-index:1;justify-content:flex-start;font:600 13px/1.1 Oswald,"Arial Narrow",sans-serif;letter-spacing:.03em;text-transform:uppercase;text-align:left;text-shadow:0 1px 2px rgba(0,0,0,.75)}
+.sokkel a{color:inherit}
+.bog.kas.lang .t{font-size:11.5px}
+.bog.kas.enkel .t{bottom:5%}
+.bog.kas .p{z-index:2;top:2.2%;height:7%}
+.kas.front{margin-right:7px;box-shadow:0 0 0 1px rgba(8,40,100,.6),7px 5px 14px -2px rgba(0,0,0,.8)}
+.kas.front::before{inset:5.6% 4px 1% 6px;background:var(--c) 50% 42%/cover,rgb(var(--f))}
+.kas.front::after{background:linear-gradient(112deg,rgba(255,255,255,.24),rgba(255,255,255,.07) 24%,transparent 24.4%,transparent 70%,rgba(255,255,255,.05)),linear-gradient(rgba(160,212,255,.6),rgba(30,110,220,.75) 1%,rgba(12,70,170,.8) 5%,rgba(4,26,70,.9) 5.5%,transparent 5.7%,transparent 98.7%,rgba(16,80,180,.85) 99%),linear-gradient(90deg,rgba(90,160,240,.6),rgba(14,74,176,.9) 5px,rgba(3,20,60,.6) 6px,transparent 7px,transparent calc(100% - 4px),rgba(14,74,176,.9) calc(100% - 3px)),linear-gradient(rgba(20,8,0,.18),rgba(20,8,0,0) 40%,rgba(20,8,0,.2))}
+.tom{position:absolute;left:28px;right:28px;bottom:calc(var(--kant) + 34px);font-size:20px;line-height:1.35;color:var(--creme);text-shadow:0 1px 4px #000}
+.sokkel{padding:18px 20px calc(30px + var(--bund));background:#140b06;color:var(--creme2);font-size:16px;text-align:center}
+
+#hyldenavn{flex:1;padding-left:6px;font-size:21px;font-weight:600;line-height:44px}
+#reol.film #hyldenavn,#reol:not(.film) .faner{display:none}
+.andetrum{max-width:760px;margin:0 auto;padding:6px 18px;font-size:17px;background:#1d110a;border-bottom:1px solid var(--streg);color:var(--creme2)}
+.andetrum button{padding:0 6px;color:var(--messing);font-weight:600;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
+.kas[aria-pressed=true]{transform:translateY(-13px);z-index:4;box-shadow:0 0 0 2px #e9c27e,0 0 26px 3px rgba(233,194,126,.55),7px 9px 14px -2px #000}
+#reol.film{box-shadow:-24px 0 60px #000}
+#reol.film .gesims{display:none}
+@media (max-width:389px){#bio .valg button{font-size:19px}}
+@media (max-height:430px){#stol #r-bord{height:140px}}
+#stol.ibio .bund{padding-top:64px;background:linear-gradient(transparent,rgba(7,5,8,.86) 62px,rgba(7,5,8,.95))}
+/* på telefonen står lærredet over hylderne. Pilen og luppen ligger på gardinerne ved siden af */
+#reol.film.smal:not(.taster){background:none;box-shadow:none;padding-top:var(--zone);pointer-events:none}
+#reol.film.smal:not(.taster)>*{pointer-events:auto}
+#reol.film.smal:not(.taster) header{padding-top:0;box-shadow:0 -10px 24px rgba(0,0,0,.6),0 6px 18px rgba(0,0,0,.55)}
+#reol.film.smal:not(.taster) .linje:first-child .ikon{position:absolute;top:calc(10px + var(--top) - var(--zone));left:1px;border-radius:50%;background:rgba(6,10,7,.42)}
+#reol.film.smal:not(.taster) #sogknap.ikon{left:auto;right:1px}
+#reol.film.smal .faner{justify-content:center;gap:34px}
+
+/* pulten */
+#pult .blad{display:flex;align-items:center;justify-content:space-between;margin-bottom:4px}
+#pult .blad span{font-size:17px;color:var(--creme2)}
+#pult .handling{display:grid;grid-template-columns:1fr auto;gap:10px}
+#tekst.vist{position:fixed;inset:14px 14px 190px;overflow:auto;padding:22px;background:var(--papir);color:var(--blaek);clip-path:none;width:auto;height:auto;white-space:normal;max-width:560px;margin:0 auto}
+
+/* lænestolen */
+#stol .bund{padding-top:52px;background:linear-gradient(transparent,rgba(8,5,3,.74) 22%,rgba(8,5,3,.94) 70%)}
+#stol h2,#seddel h2{font-size:25px;line-height:1.15;font-weight:600;text-wrap:balance}
+fieldset{border:0;padding:0;min-width:0}
+.valgraekke{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 4px}
+.valgraekke .chip{display:inline-flex;align-items:center;border-color:rgba(208,166,99,.2);background:rgba(20,12,7,.45);cursor:pointer}
+.valgraekke .chip:has(input:checked){background:var(--creme);color:#24140a;border-color:var(--creme);font-weight:600}
+.valgraekke .chip:has(:focus-visible){outline:2px solid var(--messing);outline-offset:2px}
+.valgraekke input{position:absolute;opacity:0;pointer-events:none}
+#oenske{display:block;width:100%;height:48px;margin-top:8px;padding:0 14px;font-size:18px;background:rgba(13,7,4,.78);border:1px solid var(--streg);border-radius:4px;color:var(--creme)}
+#oenske::placeholder{color:#b8a282}
+#aften:has(#oenske:not(:placeholder-shown)) #humor{opacity:.4}
+.ark{display:flex;gap:10px;margin-top:12px;flex-wrap:wrap}
+.ark .knap{flex:1 1 auto}
+#fund .fyldt{flex-basis:100%}
+.sendestatus{font-size:17px;line-height:1.35;color:var(--creme)}
+.sendestatus button{min-height:44px;margin:-10px 0;padding:0 4px;color:var(--messing);font-weight:600;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
+#hylder .sendestatus{max-width:760px;margin:0 auto;padding:12px 18px;background:#1d110a;border-bottom:1px solid var(--streg)}
+#pult .sendestatus{margin-bottom:10px;text-align:center}
+#seddel .sendestatus{margin-bottom:4px;padding:8px 12px;background:rgba(122,34,27,.09);color:var(--blaek)}
+#seddel .sendestatus button{color:var(--vin)}
+#fund p{margin-top:6px}
+#fund .om{color:var(--creme2)}
+#fund .hvorfor{max-height:max(8.4em,calc(100dvh - 470px));overflow:auto;scrollbar-width:none}
+#fund .hvorfor.mere{-webkit-mask-image:linear-gradient(#000 calc(100% - 2.6em),transparent);mask-image:linear-gradient(#000 calc(100% - 2.6em),transparent)}
+
+.under{display:flex;gap:26px}
+.score p{font-size:18px}
+.tal{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:8px 0 2px}
+.tal button{min-height:46px;border:1px solid var(--streg);border-radius:4px;background:rgba(20,12,7,.6);font-size:20px;font-weight:600}
+.tal button:active{background:var(--messing);color:#1d1006}
+@media (hover:hover){.tal button:hover{background:var(--messing);color:#1d1006}}
+.score .to,#fund .to{display:flex;gap:26px}
+.score .to button,#fund .to button{color:var(--creme2);font-size:17px}
+#seddel .score{padding-top:6px}
+#seddel .tal button{background:rgba(255,248,232,.55);border-color:rgba(70,42,20,.34);color:var(--blaek)}
+#seddel .tal button:active{background:var(--vin);color:#fff6e4}
+@media (hover:hover){#seddel .tal button:hover{background:var(--vin);color:#fff6e4}}
+@media (min-width:560px){.tal{grid-template-columns:repeat(10,1fr)}}
+
+/* hurtigrunden */
+.stille.guld{color:var(--messing)}
+.stille.guld:hover{color:#e6c288}
+.stille[disabled]{opacity:.4;cursor:default}
+.rtop{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:52px}
+.rtop .valgraekke{margin:0;flex-wrap:nowrap}
+#r-antal{font-size:17px;color:var(--creme2);text-align:right;font-variant-numeric:tabular-nums}
+#r-bord{position:relative;height:218px;margin:8px 0 14px}
+@media (max-height:700px){#r-bord{height:186px;margin:4px 0 10px}#stol .bund:has(#runde:not([hidden])){padding-top:26px;padding-bottom:calc(8px + var(--bund))}}
+#r-bord::before,#r-bord::after{content:"";position:absolute;inset:0;border-radius:3px;background:#cdb68e;box-shadow:0 3px 14px rgba(0,0,0,.5)}
+#r-bord::before{transform:rotate(1.3deg) translate(3px,4px)}
+#r-bord::after{transform:rotate(-.8deg) translate(-2px,3px);background:#dac69f}
+.kortet{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;padding:10px 18px 12px;border-radius:3px;color:var(--blaek);background:linear-gradient(168deg,#f3e6cc,var(--papir) 55%,#e2cfa9);box-shadow:0 2px 10px rgba(0,0,0,.4);overflow:hidden}
+.k-top{display:flex;justify-content:space-between;gap:12px;padding-bottom:5px;margin-bottom:9px;border-bottom:2px solid rgba(122,34,27,.55);font-size:16px;color:var(--blaek2)}
+.kortet h2{font-size:26px;line-height:1.1;font-weight:600;text-wrap:balance;flex:none}
+.kortet.langt h2{font-size:21px;line-height:1.14}
+.kortet h2 small{display:block;font-size:17px;line-height:1.2;color:var(--vin)}
+.k-af{margin-top:4px;font-size:16px;line-height:1.22;color:var(--blaek2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:none}
+.k-om{margin-top:7px;font-size:17px;line-height:1.26;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;flex:none}
+@media (max-height:700px){.kortet.langt h2{font-size:19px}.kortet h2 small{font-size:16px}.k-om{margin-top:5px;font-size:16px;-webkit-line-clamp:2}.k-top{margin-bottom:6px}}
+.k-flere{align-self:flex-start;color:var(--vin);font-weight:600;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
+.kortet.ud{z-index:3;pointer-events:none;animation:ud-h .54s cubic-bezier(.5,0,.8,.5) forwards}
+.kortet.ud.ikke{animation:ud-v .3s ease-in forwards}
+@keyframes ud-h{0%,38%{transform:none;opacity:1}100%{transform:translate(70%,-34%) rotate(11deg);opacity:0}}
+@keyframes ud-v{to{transform:translate(-62%,12%) rotate(-9deg);opacity:0}}
+.stempel{position:absolute;right:16px;bottom:14px;min-width:66px;height:66px;padding:0 12px;display:grid;place-items:center;border:3px solid var(--vin);border-radius:34px;color:var(--vin);font-size:32px;font-weight:600;line-height:1;background:rgba(234,217,187,.72);transform:rotate(-13deg);animation:stemp .13s ease-out}
+.vil .stempel{font-size:22px}
+@keyframes stemp{from{transform:rotate(-13deg) scale(1.7);opacity:0}}
+#runde .tal{margin:0}
+#runde .tal button[disabled],.rvalg .knap[disabled]{opacity:.35;cursor:default;background:rgba(20,12,7,.6);color:inherit}
+.rvalg{display:grid;grid-template-columns:3fr 2fr;gap:8px;margin-top:8px}
+.rbund{display:flex;justify-content:space-between;gap:16px;margin-top:4px}
+.sokkel button{margin-bottom:6px;font-size:18px}
+
+/* gæster */
+.gaest .rtop .valgraekke{display:none}.gaest .rtop{justify-content:center}.gaest #r-antal{text-align:center;font-size:19px;color:var(--creme)}
+.gaest .rvalg:has(.fyldt:not([hidden])){grid-template-columns:1fr}
+.gaest .kortet:not(:has(.mod)) h2{margin-top:auto;font-size:32px}.gaest .kortet:not(:has(.mod)) .k-af{margin-bottom:auto;font-size:19px}
+.mod{display:flex;gap:34px;margin-top:auto;padding-top:8px}.mod div{display:flex;align-items:baseline;gap:9px;animation:stemp-ind .3s ease-out backwards}.mod div+div{animation-delay:.28s}
+.mod b{font-size:58px;line-height:.9;font-weight:600;color:var(--blaek)}.mod div+div b{color:var(--vin)}.mod span{font-size:18px;color:var(--blaek2)}
+@keyframes stemp-ind{from{opacity:0;transform:scale(1.5)}}
+@media (max-height:700px){.mod b{font-size:46px}}
+#proev p{text-wrap:balance;margin:4px 0 12px;color:var(--creme2)}#proev .knap{width:100%}#proev .eller{margin:22px 0 0;color:var(--creme)}
+
+/* sedlen */
+#seddel{position:fixed;inset:auto 0 0;max-width:620px;margin:0 auto;width:100%;max-height:min(82dvh,760px);padding:0;border:0;border-radius:6px 6px 0 0;color:var(--blaek);background:linear-gradient(170deg,#f0e2c7,var(--papir) 40%,var(--papir2));box-shadow:0 -14px 50px rgba(0,0,0,.65);overflow:hidden}
+#seddel[open]{display:flex;flex-direction:column;animation:op .34s cubic-bezier(.2,.8,.3,1)}
+#seddel::backdrop{background:rgba(6,3,1,.45)}
+@keyframes op{from{transform:translateY(40px);opacity:0}}
+#seddel .hoved{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:20px 12px 10px 22px}
+#seddel .krop{overflow-y:auto;padding:0 22px calc(26px + var(--bund));overscroll-behavior:contain}
+#seddel h3{margin:14px 0 2px;font-size:18px;font-weight:600;color:var(--vin)}
+#seddel li{list-style:none;padding:12px 0 14px;border-top:1px solid rgba(70,42,20,.24)}
+#seddel ul{padding:0}
+#seddel h4{font-size:21px;line-height:1.2;font-weight:600}
+#seddel li p{margin-top:3px}
+#seddel .om{color:var(--blaek2)}
+#seddel .to{display:flex;flex-wrap:wrap;gap:4px 20px;margin-top:4px}
+#seddel .to button,#seddel .to a{min-height:44px;display:inline-flex;align-items:center;color:var(--vin);font-weight:600;font-size:18px;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
+#seddel .to button[disabled]{color:var(--blaek2);text-decoration:none;font-weight:400}
+#ret{min-width:44px;text-align:left}
+/* ret en titel: man skriver direkte på papiret */
+.retform h3{margin:20px 0 4px}
+.retform h3:first-child{margin-top:4px}
+.retform textarea,.retform input{display:block;width:100%;padding:8px 10px;border:1px solid rgba(70,42,20,.28);border-radius:4px;background:rgba(255,250,238,.5);font-size:18px;line-height:1.35}
+.retform textarea{min-height:44px;resize:none;overflow:hidden}
+.retform input{height:44px}
+.retform textarea:focus,.retform input:focus{outline:2px solid var(--vin);outline-offset:0;background:#fffaf0}
+.retform ::placeholder{color:#7d5f43;opacity:1}
+#seddel .krop:has(.retform){scroll-padding-bottom:110px}
+#seddel .retform .tal button[aria-pressed=true]{background:var(--vin);border-color:var(--vin);color:#fff6e4}
+.note{display:grid;grid-template-columns:minmax(0,1fr) 44px;gap:6px 2px;margin:0 -8px 10px 0;align-items:start}
+.note.citat textarea{font-style:italic}
+.note.citat input{grid-column:1;font-size:17px}
+.note.overskrift textarea{font-weight:600}
+.note .ikon span{display:grid}
+.slettet{min-height:44px;display:flex;flex-wrap:wrap;align-items:center;gap:0 8px;color:var(--blaek2)}
+.slettet button{color:var(--vin);font-weight:600;text-decoration:underline;text-underline-offset:4px}
+.linjefelt{display:grid;grid-template-columns:96px minmax(0,1fr);align-items:center;gap:10px;margin-bottom:8px}
+.gemlinje{position:sticky;bottom:calc(-26px - var(--bund));display:flex;align-items:center;justify-content:flex-end;gap:18px;margin:22px -22px calc(-26px - var(--bund));padding:12px 22px calc(14px + var(--bund));background:var(--papir2);border-top:1px solid rgba(70,42,20,.24)}
+.gemlinje .om{margin-right:auto}
+.gemlinje .stille{color:var(--vin);font-weight:600}
+.gemlinje .knap{min-width:120px;background:var(--vin);color:#fff6e4;font-weight:600}
+.gemlinje .knap[disabled]{opacity:.45}
+.venter{display:flex;gap:10px;align-items:baseline;padding:10px 0;color:var(--blaek2)}
+.venter::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--vin);animation:puls 1.4s ease-in-out infinite}
+@keyframes puls{50%{opacity:.25}}
+
+@media (max-width:389px){.filtre{gap:4px}.filtre .chip{padding:0 9px}.faner{gap:10px}}
+@media (min-width:900px){.sted .valg button{font-size:23px}.midt{max-width:640px}}
+@media (max-height:560px){.bund{padding-top:20px}#stol h2{font-size:21px}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01s!important;transition-duration:.01s!important}}
+</style>
+</head>
+<body>
+<div id="scene"><canvas id="gl" role="img" aria-label="Et stort, rundt bibliotek om natten med lys i lanternerne og sne uden for vinduet"></canvas></div>
+<div id="kino" aria-hidden="true" hidden><div id="sal"><img id="salbillede" alt=""><div id="skaer"></div><div id="dug"><i></i><i></i></div><video id="kinofilm" muted playsinline preload="auto" disablepictureinpicture></video></div></div>
+<div id="slor"></div>
+
+<main>
+<h1 class="sr">Mit bibliotek</h1>
+<p id="besked" class="sr" aria-live="polite"></p>
+
+<section id="dor" class="lag"><div class="bund">
+  <button class="knap fyldt" id="indad" disabled>Tænder lysene</button>
+  <div id="ladlinje"><i></i></div>
+</div></section>
+
+<nav id="rum" class="lag sted" aria-label="Steder i biblioteket"><div class="bund"><button id="biobog" hidden data-til="bio" aria-label="Film og serier"></button><div class="midt valg">
+  <button data-til="reol">Reolerne<small id="n-reol"></small></button>
+  <button data-til="pult">Pulten<small id="n-pult"></small></button>
+  <button data-til="stol">Lænestolen<small>Har vi samme smag?</small></button>
+</div></div></nav>
+
+<button id="laerred" hidden type="button"></button>
+<nav id="bio" hidden class="lag sted" aria-label="Steder i biografen"><button class="ikon" id="biohjem" data-til="rum" aria-label="Tilbage til biblioteket"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><div class="bund"><div class="midt valg">
+  <button data-til="film">Hylderne<small id="n-film"></small></button>
+  <button data-til="sofa">I aften<small>Find noget at se</small></button>
+  <button id="biorunde">Hurtigrunde<small>Hvad har du set?</small></button>
+</div></div></nav>
+
+<section id="reol" class="lag" aria-label="Reolerne">
+  <header>
+    <div class="linje">
+      <button class="ikon" id="hyldeud" aria-label="Tilbage"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <h2 id="hyldenavn">Bøger</h2>
+      <div class="faner" role="tablist" aria-label="Samling">
+        <button role="tab" data-fane="film">Film</button><button role="tab" data-fane="serie">Serier</button>
+      </div>
+      <button class="ikon" id="sogknap" aria-label="Søg" aria-expanded="false"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/></svg></button>
+    </div>
+    <div class="linje">
+      <div class="filtre" id="filtre"></div>
+      <input id="sog" type="search" placeholder="Titel, navn eller ord" aria-label="Søg" autocomplete="off" hidden>
+    </div>
+  </header>
+  <div id="hylder" role="tabpanel" aria-label="Hylder"></div>
+</section>
+
+<section id="pult" class="lag" aria-label="Pulten"><div class="bund"><div class="midt">
+  <div class="blad"><button class="ikon" id="forrige" aria-label="Forrige side"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><span id="sidetal"></span><button class="ikon" id="naeste" aria-label="Næste side"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div>
+  <p class="sendestatus" hidden></p>
+  <div id="pultscore"></div>
+  <div id="pultknapper"><div class="handling"><button class="knap fyldt" id="mere">Mere som denne</button><button class="knap ramme" id="tilbage">Reolerne</button></div>
+  <div class="under"><button class="stille guld" id="ret" hidden>Ret</button><button class="stille" id="harset" hidden>Har set</button><button class="stille" id="fjern" hidden>Fjern igen</button></div></div>
+</div></div></section>
+<article id="tekst" class="sr" aria-label="Opslaget som tekst"></article>
+
+<section id="stol" class="lag" aria-label="Lænestolen"><div class="bund"><div class="midt">
+  <form id="aften">
+    <h2 id="a-titel"></h2>
+    <fieldset><legend class="sr">Type</legend><div class="valgraekke" id="typer"></div></fieldset>
+    <fieldset><legend class="sr">Stemning</legend><div class="valgraekke" id="humor"></div></fieldset>
+    <input id="oenske" name="oenske" type="text" maxlength="200" enterkeyhint="search" autocomplete="off" placeholder="Eller skriv, hvad du leder efter" aria-label="Beskriv selv, hvad du leder efter">
+    <div class="ark"><button class="knap fyldt" id="find"></button><button type="button" class="knap ramme" id="a-ud" data-til="rum">Rummet</button></div>
+    <div class="under"><button type="button" class="stille" id="senest" hidden>Seneste forslag</button></div>
+  </form>
+  <div id="fund" hidden></div>
+  <div id="runde" hidden>
+    <div class="rtop"><div class="valgraekke" id="r-typer" role="radiogroup" aria-label="Film eller serier"></div><p id="r-antal"></p></div>
+    <div id="r-bord"></div>
+    <div class="tal" id="r-tal" role="group" aria-label="Læst, giv en score"></div>
+    <div class="rvalg"><button type="button" class="knap ramme" id="r-ikke">Ikke set</button><button type="button" class="knap ramme" id="r-vil">Vil se</button></div>
+    <div class="rbund"><button type="button" class="stille" id="r-uden">Set uden score</button><button type="button" class="stille" id="r-fortryd">Fortryd</button><button type="button" class="stille guld" id="r-slut">Færdig</button></div>
+  </div>
+</div></div></section>
+</main>
+
+<dialog id="seddel" aria-labelledby="s-titel"><div class="hoved"><h2 id="s-titel"></h2><button class="ikon" id="s-luk" aria-label="Luk"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="krop" id="s-krop"></div></dialog>
+
+<script src="rum.js"></script>
+<script>const Kino = { hent() {} };</script>
+<script src="app.js"></script>
+</body>
+</html>
